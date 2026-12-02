@@ -1,0 +1,447 @@
+{
+  "schema_version": "2",
+  "roles": {
+    "ProductManager": {
+      "contract": "ProductManager.md",
+      "transitions": {
+        "REQUIREMENT_SUBMITTED": [
+          "PRD_READY",
+          "HUMAN_INTERVENTION_NEEDED"
+        ],
+        "PRD_REJECTED": [
+          "PRD_READY",
+          "HUMAN_INTERVENTION_NEEDED"
+        ]
+      }
+    },
+    "Architect": {
+      "contract": "Architect.md",
+      "transitions": {
+        "PRD_READY": [
+          "ARCH_READY",
+          "PRD_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ],
+        "ARCH_REJECTED": [
+          "ARCH_READY",
+          "PRD_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ]
+      }
+    },
+    "ProjectManager": {
+      "contract": "ProjectManager.md",
+      "transitions": {
+        "ARCH_READY": [
+          "PLAN_READY",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ],
+        "PLAN_REJECTED": [
+          "PLAN_READY",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ],
+        "PLAN_IMPORT_REQUESTED": [
+          "PLAN_READY",
+          "HUMAN_INTERVENTION_NEEDED"
+        ]
+      }
+    },
+    "Engineer": {
+      "contract": "Engineer.md",
+      "transitions": {
+        "IMPLEMENTATION_REQUESTED": [
+          "CODE_READY",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "PLAN_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ],
+        "CODE_REJECTED": [
+          "CODE_READY",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "PLAN_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ]
+      }
+    },
+    "QA": {
+      "contract": "QA.md",
+      "transitions": {
+        "CODE_READY": [
+          "TEST_PASSED",
+          "CODE_REJECTED",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "PLAN_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ]
+      },
+      "rejection_artifact_prefixes": {
+        "CODE_REJECTED": "test-proposal:"
+      }
+    },
+    "Reviewer": {
+      "contract": "Reviewer.md",
+      "transitions": {
+        "PLAN_READY": [
+          "PLAN_VALIDATED",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "PLAN_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ],
+        "REVIEW_REQUESTED": [
+          "REVIEW_PASSED",
+          "REVIEW_FINDINGS_RECORDED",
+          "PRD_REJECTED",
+          "ARCH_REJECTED",
+          "PLAN_REJECTED",
+          "CODE_REJECTED",
+          "HUMAN_INTERVENTION_NEEDED"
+        ]
+      }
+    }
+  },
+  "events": {
+    "REQUIREMENT_SUBMITTED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "ProductManager"
+      ],
+      "modes": [
+        "plan",
+        "boss"
+      ]
+    },
+    "PRD_READY": {
+      "producers": [
+        "ProductManager"
+      ],
+      "subscribers": [
+        "Architect"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ]
+    },
+    "HUMAN_INTERVENTION_NEEDED": {
+      "producers": [
+        "ProductManager",
+        "Architect",
+        "ProjectManager",
+        "Engineer",
+        "QA",
+        "Reviewer",
+        "Environment"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "review",
+        "boss"
+      ]
+    },
+    "PRD_REJECTED": {
+      "producers": [
+        "Architect",
+        "ProjectManager",
+        "Engineer",
+        "QA",
+        "Reviewer"
+      ],
+      "subscribers": [
+        "ProductManager"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ]
+    },
+    "ARCH_READY": {
+      "producers": [
+        "Architect"
+      ],
+      "subscribers": [
+        "ProjectManager"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ]
+    },
+    "ARCH_REJECTED": {
+      "producers": [
+        "ProjectManager",
+        "Engineer",
+        "QA",
+        "Reviewer"
+      ],
+      "subscribers": [
+        "Architect"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ]
+    },
+    "PLAN_READY": {
+      "producers": [
+        "ProjectManager",
+        "Environment"
+      ],
+      "subscribers": [
+        "Reviewer"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ],
+      "producer_modes": {
+        "Environment": [
+          "generate"
+        ]
+      }
+    },
+    "PLAN_REJECTED": {
+      "producers": [
+        "Engineer",
+        "QA",
+        "Reviewer"
+      ],
+      "subscribers": [
+        "ProjectManager"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ]
+    },
+    "IMPLEMENTATION_REQUESTED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "Engineer"
+      ],
+      "modes": [
+        "generate",
+        "boss"
+      ]
+    },
+    "CODE_READY": {
+      "producers": [
+        "Engineer"
+      ],
+      "subscribers": [
+        "QA"
+      ],
+      "modes": [
+        "generate",
+        "boss"
+      ]
+    },
+    "CODE_REJECTED": {
+      "producers": [
+        "QA",
+        "Reviewer"
+      ],
+      "subscribers": [
+        "Engineer"
+      ],
+      "modes": [
+        "generate",
+        "boss"
+      ]
+    },
+    "TEST_PASSED": {
+      "producers": [
+        "QA"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "generate",
+        "boss"
+      ]
+    },
+    "PLAN_VALIDATED": {
+      "producers": [
+        "Reviewer"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "boss"
+      ]
+    },
+    "REVIEW_REQUESTED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "Reviewer"
+      ],
+      "modes": [
+        "generate",
+        "review",
+        "boss"
+      ]
+    },
+    "REVIEW_PASSED": {
+      "producers": [
+        "Reviewer"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "generate",
+        "review",
+        "boss"
+      ]
+    },
+    "REVIEW_FINDINGS_RECORDED": {
+      "producers": [
+        "Reviewer"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "review"
+      ]
+    },
+    "RUN_COMPLETED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "review",
+        "boss"
+      ]
+    },
+    "RUN_FAILED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "review",
+        "boss"
+      ]
+    },
+    "PLAN_IMPORT_REQUESTED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "ProjectManager"
+      ],
+      "modes": [
+        "generate"
+      ]
+    },
+    "RUN_RESUMED": {
+      "producers": [
+        "Environment"
+      ],
+      "subscribers": [
+        "Environment"
+      ],
+      "modes": [
+        "plan",
+        "generate",
+        "review",
+        "boss"
+      ]
+    }
+  },
+  "modes": {
+    "plan": {
+      "roles": [
+        "ProductManager",
+        "Architect",
+        "ProjectManager",
+        "Engineer",
+        "QA",
+        "Reviewer"
+      ],
+      "initial_event": "REQUIREMENT_SUBMITTED",
+      "terminal_evidence": [
+        "PLAN_VALIDATED"
+      ]
+    },
+    "generate": {
+      "roles": [
+        "ProductManager",
+        "Architect",
+        "ProjectManager",
+        "Engineer",
+        "QA",
+        "Reviewer"
+      ],
+      "initial_event": "PLAN_READY",
+      "terminal_evidence": [
+        "PLAN_VALIDATED",
+        "TEST_PASSED",
+        "REVIEW_PASSED"
+      ]
+    },
+    "review": {
+      "roles": [
+        "Reviewer"
+      ],
+      "initial_event": "REVIEW_REQUESTED",
+      "terminal_evidence": [
+        "REVIEW_PASSED",
+        "REVIEW_FINDINGS_RECORDED"
+      ]
+    },
+    "boss": {
+      "roles": [
+        "ProductManager",
+        "Architect",
+        "ProjectManager",
+        "Engineer",
+        "QA",
+        "Reviewer"
+      ],
+      "initial_event": "REQUIREMENT_SUBMITTED",
+      "terminal_evidence": [
+        "PLAN_VALIDATED",
+        "TEST_PASSED",
+        "REVIEW_PASSED"
+      ]
+    }
+  }
+}

@@ -1,16 +1,16 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "software-company",
-  "version": "0.5.0",
-  "description": "Plan, implement, test, and review software in the current Codex App workspace.",
+  "version": "0.6.0",
+  "description": "Plan, implement, test, and review software with native role agents in a local Codex App or CLI workspace.",
   "keywords": ["software-engineering", "planning", "code-review"],
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,
       "interface": {
         "displayName": "Software Company",
-        "shortDescription": "Plan and deliver software in Codex.",
-        "longDescription": "Select Plan, Generate, Review, or Boss. Boss takes a brief through planning, implementation, testing, and review in the same local Codex App workspace.",
+        "shortDescription": "Plan and deliver with native agents.",
+        "longDescription": "Use Plan, Generate, Review, or Boss with independent native role agents in a local Codex App or CLI workspace, signed in through ChatGPT.",
         "category": "Productivity"
       }
     }

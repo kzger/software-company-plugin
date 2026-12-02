@@ -81,13 +81,22 @@ Default section order:
 
 When the user requests a durable behavior change, record it here or in the relevant child AGENTS.md
 
-- 團隊使用 Windows 版 Codex App，Software Company 的規劃、實作、測試與審查皆在同一個本機工作階段與工作區執行，模型使用該工作階段的 ChatGPT 訂閱。
-- 外掛以技能指引及內建工具執行。`plan` 在三份規劃文件驗證後停止，使用者授權實作時才接續交付。
+- 團隊使用 Windows ChatGPT 桌面 App 的 Codex 本機模式與 Codex CLI，模型透過 ChatGPT 訂閱登入執行，無須另設 OpenAI API key。兩端皆為下一版的必要驗收環境。
+- 此處的桌面驗收端指目前的 Codex 桌面 App；使用者已確認，不另要求另一個 ChatGPT 桌面套件。
+- 事件驅動多 agent 改版在本 repo 進行，沿用 MetaGPT v0.8.2 傳統 Software Company 角色概念；目標為同一主聊天協調獨立角色 subagents，共用本機工作區與持久事件紀錄。
+- 外掛以技能指引、內建工具及必要的本機狀態輔助程式執行。`plan` 在規劃文件驗證後停止，使用者授權實作時才接續交付。
 - 各操作提供可獨立提及的技能入口。`generate` 接續既有計畫，`boss` 接受單句實作目標並在同一聊天完成規劃、交付與驗收。
 - 分享給團隊的發行 ZIP 包含本機 marketplace、外掛、操作說明、DOX 和封裝測試。`.runtime/` 的本機驗收、虛擬環境與舊版備份留在工作區。
+
+## Multi-Agent Migration
+
+- 實作事件驅動多 agent 改版或接續該工作時，先讀 [`docs/multi-agent/handoff.md`](docs/multi-agent/handoff.md)，再依其順序讀取決策與設計。
+- 0.5.0 是單 agent 階段流程；0.6.0 改為獨立原生角色及持久事件，T1–T6 已通過，發行包已完成乾淨解壓與雙端隔離安裝／五技能啟用驗收。雙端能力見 [`docs/multi-agent/compatibility.md`](docs/multi-agent/compatibility.md)，關卡驗收見 [`docs/multi-agent/verification.md`](docs/multi-agent/verification.md)。
 
 ## Child DOX Index
 
 - 根目錄管理 `README.md`、`.gitignore`、團隊發行 ZIP 與 `.agents/plugins/marketplace.json`。Marketplace 以相對路徑指向 `plugins/software-company`，其外掛名稱須與套件 manifest 一致。
 - [`plugins/software-company/AGENTS.md`](plugins/software-company/AGENTS.md) 管理 Software Company 外掛套件與技能索引。
 - [`tests/AGENTS.md`](tests/AGENTS.md) 管理套件檢查及 Windows Codex App 的規劃驗收。
+- [`docs/AGENTS.md`](docs/AGENTS.md) 管理架構評估、改版設計與新 session 交接；不管理已發行技能的操作契約。
+- 本機 `.runtime/` 存在時，由其 `AGENTS.md` 管理各關卡實驗及證據；整個目錄忽略追蹤且不納入發行包。
